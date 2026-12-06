@@ -1,0 +1,22 @@
+# Intentionally empty placeholder. Build this file from
+# docs/implementation/03-pki-lab.md.
+#
+# DO:
+#   - pin image tags instead of using :latest;
+#   - bind published ports to 127.0.0.1;
+#   - keep every lab credential overridable through environment variables;
+#   - add health checks and explicit depends_on conditions;
+#   - mark one-shot bootstrap services with restart: "no".
+#
+# DON'T:
+#   - don't commit real secrets, tokens, or private keys;
+#   - don't expose Vault, step-ca, or Keycloak on 0.0.0.0;
+#   - don't use Vault dev mode outside a local lab;
+#   - don't claim this stack is production PKI, HA, or audited.
+#
+# Expected services once implemented:
+#   step-ca      ACME + JWK provisioner
+#   vault        dev server with PKI + KV v2
+#   vault-init   one-shot bootstrap
+#   keycloak-db  PostgreSQL for Keycloak
+#   keycloak     OIDC provider
