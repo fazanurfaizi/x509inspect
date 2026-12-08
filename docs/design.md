@@ -6,10 +6,9 @@ Panduan membangun ulang CLI inspeksi X.509 dari stub kosong.
   chain, hostname, EKU, key matching, dan status revocation.
 - **Bukan target:** certificate authority, revocation responder, policy engine
   production, atau parser ASN.1 buatan sendiri.
-- **Kode sekarang:** stage 0 - flag `-cert`/`-json`, parsing PEM/DER,
-  `CertInfo`, output manusia/JSON, dan test negatif. Verifikasi chain,
-  hostname, EKU, key match, CRL, dan OCSP belum ada; stage 0 sengaja keluar `1`
-  setelah parse karena parsing bukan validasi.
+- **Kode sekarang:** stage 2 - `-cert`, `-key`, `-ca`, `-intermediate`,
+  `-host`, `-purpose`, `-at`, dan `-json`. Parsing PEM/DER, key matching, dan
+  verifikasi chain/hostname/EKU sudah ada. CRL/OCSP dan exit `5` belum.
 
 ---
 
@@ -17,14 +16,26 @@ Panduan membangun ulang CLI inspeksi X.509 dari stub kosong.
 
 ```text
 cmd/pki-inspect/
-  main.go        # flag parsing + exit code (tipis)
-  inspect.go     # pipeline: parse -> verify -> report
+  main.go        # entrypoint: os.Exit(run(...))
+  cli.go         # flag parsing, output manusia/JSON, exit code
+  inspect.go     # pipeline: parse -> key match -> verify -> report
+  constants.go   # exit code, batas input, error sentinel
+  types.go       # Options, Result, CertInfo, KeyInfo, VerificationInfo
+  input.go       # baca file terbatas, parse certificate/private key
+  certinfo.go    # mapping x509.Certificate -> CertInfo
+  chain.go       # load roots/intermediate ke CertPool
+  keys.go        # purpose -> ExtKeyUsage, public-key comparison
+  verify.go      # klasifikasi error x509.Verify -> exit code
   inspect_test.go
   testdata/
     gen.go       # generator fixture, di-commit
     *.crt *.key *.pem
   README.md
 ```
+
+testdata/ belum dibuat; fixture stage 1/2 masih dibangun in-memory di
+inspect_test.go. Pindahkan ke testdata/ saat masuk stage 3/4 supaya CRL dan
+OCSP punya file nyata.
 
 **DO** pisahkan I/O (flag, file, stdout) dari logika inspeksi supaya bisa
 dites tanpa proses eksternal.

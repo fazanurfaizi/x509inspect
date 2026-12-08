@@ -336,14 +336,14 @@ Ganti `router.Run` dengan `http.Server`:
 
 ```go
 srv := &http.Server{
-	Addr:    ":8443",
-	Handler: engine,
-	TLSConfig: &tls.Config{
-		MinVersion:       tls.VersionTLS13,
-		ClientAuth:       tls.RequireAndVerifyClientCert,
-		ClientCAs:        clientCAPool,
-		CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256},
-	},
+ Addr:    ":8443",
+ Handler: engine,
+ TLSConfig: &tls.Config{
+  MinVersion:       tls.VersionTLS13,
+  ClientAuth:       tls.RequireAndVerifyClientCert,
+  ClientCAs:        clientCAPool,
+  CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256},
+ },
 }
 log.Fatal(srv.ListenAndServeTLS("pki/leaf/leaf.crt", "pki/leaf/leaf.key"))
 ```
@@ -1103,13 +1103,19 @@ Jika hanya punya 6 jam/minggu, regangkan menjadi 32 minggu. Jangan memadatkan la
 
 ### 7.1 Struktur portofolio
 
-### 7.1 Struktur portofolio
-
 ```text
 x509inspect/
   cmd/pki-inspect/
     main.go
+    cli.go
     inspect.go
+    constants.go
+    types.go
+    input.go
+    certinfo.go
+    chain.go
+    keys.go
+    verify.go
     inspect_test.go
     testdata/
   docs/

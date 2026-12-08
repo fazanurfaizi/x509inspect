@@ -4,7 +4,8 @@
 binary is `pki-inspect`.
 
 It parses certificates (PEM or DER), prints a bounded `CertInfo` view, and
-(eventually) checks chain, hostname, EKU, key match, CRL, and OCSP status.
+checks chain, hostname, EKU, and private-key match. CRL and OCSP are not
+implemented yet.
 
 **This is lab-level tooling.** It is not a certificate authority, not a
 revocation responder, not a policy engine, and not a production PKI/HSM/ISO
@@ -12,17 +13,20 @@ control. It checks the bytes you give it.
 
 ## Status
 
-Stage 0 is implemented:
+Stage 2 is implemented:
 
-- `-cert` and `-json` flags;
+- `-cert`, `-key`, `-ca`, `-intermediate`, `-host`, `-purpose`, `-at`, `-json`;
 - PEM and DER certificate parsing, with a 4 MiB input cap;
+- PKCS#8/PKCS#1/SEC1 EC private-key parsing and public-key matching;
+- chain, hostname, and EKU verification via `x509.Verify`;
 - stable `CertInfo` / `Result` model;
 - human and JSON output;
-- negative tests for empty, malformed, oversized, and key-bearing inputs.
+- negative tests for empty, malformed, oversized, key-bearing, wrong-host,
+  expired, not-yet-valid, wrong-EKU, missing-intermediate, wrong-CA, and
+  key-mismatch inputs.
 
-Stage 0 deliberately exits `1` after a successful parse. Parsing is not
-validation. Exit `0` becomes reachable when chain/hostname/EKU verification is
-implemented.
+Revocation (CRL/OCSP) is not implemented, so exit `5` is still unreachable.
+`x509.Verify` does not check revocation.
 
 ## Build and test
 
@@ -39,19 +43,30 @@ go run ./cmd/pki-inspect -cert leaf.pem
 go run ./cmd/pki-inspect -cert leaf.der -json
 ```
 
+```bash
+go run ./cmd/pki-inspect \
+  -cert pki/leaf/leaf.crt \
+  -key pki/leaf/leaf.key \
+  -ca pki/root/root.crt \
+  -intermediate pki/intermediate/int.crt \
+  -host localhost
+
+go run ./cmd/pki-inspect -cert pki/leaf/leaf.crt -ca pki/root/root.crt -json
+```
+
 ## Exit codes
 
-| Code | Meaning                                           |
-| ---- | ------------------------------------------------- |
-| 0    | valid                                             |
-| 1    | usage / parse error (also stage 0 "not verified") |
-| 2    | chain invalid                                     |
-| 3    | hostname mismatch                                 |
-| 4    | expired / not yet valid                           |
-| 5    | revoked (CRL/OCSP)                                |
-| 6    | private key does not match                        |
+| Code | Meaning                    |
+| ---- | -------------------------- |
+| 0    | valid                      |
+| 1    | usage / parse error        |
+| 2    | chain invalid              |
+| 3    | hostname mismatch          |
+| 4    | expired / not yet valid    |
+| 5    | revoked (CRL/OCSP)         |
+| 6    | private key does not match |
 
-Codes 2–6 are reserved by the contract and will be wired in later stages.
+Codes 2, 3, 4, and 6 are wired. Code 5 is reserved until CRL/OCSP exists.
 
 ## Scope limits
 
